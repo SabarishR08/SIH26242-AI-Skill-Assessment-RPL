@@ -19,6 +19,7 @@ import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 ML_ROOT = Path(__file__).resolve().parent
 REPO = ML_ROOT.parent
@@ -41,14 +42,14 @@ def git_sha() -> str | None:
         return None
 
 
-def create_bundle_info(stamp: datetime) -> dict[str, str | list[str] | None]:
+def create_bundle_info(stamp: datetime) -> dict[str, Any]:
     """Generate metadata dictionary for BUNDLE_INFO.json.
 
     Args:
         stamp: Creation timestamp in UTC.
 
     Returns:
-        Dictionary containing creation timestamp, git SHA, and bundled data file list.
+        dict[str, Any]: Dictionary containing creation timestamp, git SHA, and bundled data file list.
     """
     return {
         "created_at": stamp.isoformat(timespec="seconds"),
@@ -67,69 +68,70 @@ def should_exclude(rel: Path, p: Path) -> bool:
     Returns:
         bool: True if path matches exclusion directories, suffixes, or hidden files.
     """
-    if any(part.startswith(".") for part in rel.parts):
-        return True
     if any(part in EXCLUDE_DIRS for part in rel.parts):
         return True
     if p.suffix.lower() in EXCLUDE_SUFFIXES:
         return True
+    if p.name.startswith("."):
+        return True
     return False
 
 
-def copy_catalogue_data() -> None:
-    """Copy data catalogue files from repo root data/ directory into ml/data/."""
-    dst_dir = ML_ROOT / "data"
-    dst_dir.mkdir(parents=True, exist_ok=True)
-    src_dir = REPO / "data"
-    for name in DATA_FILES:
-        src = src_dir / name
-        if src.exists():
-            shutil.copy2(src, dst_dir / name)
-
-
-def make_bundle(output_dir: Path | None = None) -> Path:
-    """Build a zip archive containing ML pipeline scripts, config, and data files.
+def copy_catalogue_files(dest_dir: Path) -> None:
+    """Copy raw data catalogue files into destination directory.
 
     Args:
-        output_dir: Directory where the output zip file will be saved.
-                   Defaults to REPO/dist if not specified.
+        dest_dir: Path to output directory where data files should be copied.
+    """
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    for fname in DATA_FILES:
+        src = REPO / "data" / fname
+        if src.exists():
+            shutil.copy2(src, dest_dir / fname)
+
+
+def make_bundle(out_dir: Path | None = None) -> Path:
+    """Build zip bundle containing ml code and data.
+
+    Args:
+        out_dir: Directory where generated bundle zip will be saved.
 
     Returns:
-        Path: Path to the generated zip file.
+        Path: Absolute path to created zip bundle file.
     """
-    now = datetime.now(timezone.utc)
-    copy_catalogue_data()
-    info_path = ML_ROOT / "BUNDLE_INFO.json"
-    with open(info_path, "w", encoding="utf-8") as f:
-        json.dump(create_bundle_info(now), f, indent=2)
-
-    out_dir = output_dir or (REPO / "dist")
+    stamp = datetime.now(timezone.utc)
+    out_dir = out_dir or (REPO / "dist")
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp_str = now.strftime("%Y%m%d-%H%M%S")
-    zip_path = out_dir / f"pathfinder-ml-bundle-{stamp_str}.zip"
 
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+    # Sync catalogue data into ml/data
+    copy_catalogue_files(ML_ROOT / "data")
+
+    # Write BUNDLE_INFO.json
+    info_path = ML_ROOT / "BUNDLE_INFO.json"
+    info_path.write_text(json.dumps(create_bundle_info(stamp), indent=2), encoding="utf-8")
+
+    bundle_name = f"pathfinder-ml-bundle-{stamp.strftime('%Y%m%d-%H%M%S')}.zip"
+    zip_path = out_dir / bundle_name
+
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in ML_ROOT.rglob("*"):
             if p.is_file():
                 rel = p.relative_to(ML_ROOT)
                 if not should_exclude(rel, p):
                     zf.write(p, arcname=Path("ml") / rel)
 
-    if info_path.exists():
-        info_path.unlink()
-
     return zip_path
 
 
 def main() -> int:
-    """Main entry point for building the ML bundle.
+    """CLI entrypoint for bundle creation.
 
     Returns:
         int: Exit status code (0 for success).
     """
     out_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
-    archive = make_bundle(out_dir)
-    print(f"Bundle created: {archive} ({archive.stat().st_size / 1e6:.1f} MB)")
+    zip_path = make_bundle(out_dir)
+    print(f"Created bundle: {zip_path}")
     return 0
 
 
