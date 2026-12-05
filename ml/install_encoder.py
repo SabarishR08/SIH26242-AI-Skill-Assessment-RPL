@@ -1,34 +1,36 @@
-#!/usr/bin/env python
-"""Pre-download and install text encoder models for PathFinder ML pipeline.
+"""Encoder model installer and verification script for PathFinder ML.
 
-Downloads and caches sentence-transformer models (e.g. BAAI/bge-base-en-v1.5)
-to ensure offline availability during model training and inference stages.
+Pre-downloads and verifies required embedding models for offline skill assessment.
 """
+
 from __future__ import annotations
 
+import argparse
 import sys
 
 
-def install_encoder(model_name: str = "BAAI/bge-base-en-v1.5") -> None:
-    """Download and cache the specified sentence transformer model.
+def main() -> int:
+    """Download and cache specified HuggingFace/SentenceTransformer encoder model."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--model",
+        default="BAAI/bge-base-en-v1.5",
+        help="HuggingFace model identifier (default: BAAI/bge-base-en-v1.5)",
+    )
+    args = parser.parse_args()
 
-    Args:
-        model_name: HuggingFace model identifier to download.
-    """
+    print(f"Verifying/downloading encoder model: {args.model}")
     try:
         from sentence_transformers import SentenceTransformer
 
-        print(f"Pre-loading encoder model: {model_name}...")
-        SentenceTransformer(model_name)
-        print(f"Successfully cached {model_name}.")
-    except ImportError:
-        print("Error: sentence-transformers package is not installed.", file=sys.stderr)
-        sys.exit(1)
-    except Exception as exc:
-        print(f"Failed to load model '{model_name}': {exc}", file=sys.stderr)
-        sys.exit(1)
+        model = SentenceTransformer(args.model)
+        dim = model.get_sentence_embedding_dimension()
+        print(f"Encoder model '{args.model}' is ready. (Embedding dimension: {dim})")
+        return 0
+    except Exception as err:
+        print(f"Failed to load encoder model '{args.model}': {err}", file=sys.stderr)
+        return 1
 
 
 if __name__ == "__main__":
-    model = sys.argv[1] if len(sys.argv) > 1 else "BAAI/bge-base-en-v1.5"
-    install_encoder(model)
+    sys.exit(main())
