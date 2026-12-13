@@ -1,8 +1,9 @@
-"""Encoder model installer and verification script for PathFinder ML.
+#!/usr/bin/env python
+"""Pre-download and verify sentence/embedding encoder models for the PathFinder ML pipeline.
 
-Pre-downloads and verifies required embedding models for offline skill assessment.
+Usage:
+    python ml/install_encoder.py [--model-name BAAI/bge-base-en-v1.5]
 """
-
 from __future__ import annotations
 
 import argparse
@@ -10,25 +11,30 @@ import sys
 
 
 def main() -> int:
-    """Download and cache specified HuggingFace/SentenceTransformer encoder model."""
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description="Pre-download and cache embedding encoder model.",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument(
-        "--model",
+        "--model-name",
         default="BAAI/bge-base-en-v1.5",
-        help="HuggingFace model identifier (default: BAAI/bge-base-en-v1.5)",
+        help="HuggingFace model ID (default: BAAI/bge-base-en-v1.5)",
     )
     args = parser.parse_args()
 
-    print(f"Verifying/downloading encoder model: {args.model}")
+    print(f"Downloading and caching encoder model: {args.model_name}...")
     try:
-        from sentence_transformers import SentenceTransformer
+        from transformers import AutoModel, AutoTokenizer
 
-        model = SentenceTransformer(args.model)
-        dim = model.get_sentence_embedding_dimension()
-        print(f"Encoder model '{args.model}' is ready. (Embedding dimension: {dim})")
+        AutoTokenizer.from_pretrained(args.model_name)
+        AutoModel.from_pretrained(args.model_name)
+        print(f"Successfully verified model {args.model_name}.")
         return 0
+    except ImportError:
+        print("Error: 'transformers' package is not installed.", file=sys.stderr)
+        return 1
     except Exception as err:
-        print(f"Failed to load encoder model '{args.model}': {err}", file=sys.stderr)
+        print(f"Failed to load model {args.model_name}: {err}", file=sys.stderr)
         return 1
 
 
