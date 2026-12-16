@@ -69,12 +69,12 @@ If you are working on the ML pipeline located in `ml/`:
    cd ml
    pip install -r requirements.txt
    ```
-2. Run the data collection or model scripts as described in `ml/README.md`.
+2. Run data collection or model scripts as described in `ml/README.md`.
 3. To execute the full pipeline locally:
    ```bash
    ./ml/run.sh
    ```
-4. Ensure any added Python code passes linting (`flake8`) and unit tests (if applicable).
+4. Ensure any added Python code passes linting and unit tests.
 
 ## Pull Request Workflow
 
