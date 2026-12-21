@@ -56,6 +56,12 @@ Run unit tests with Vitest:
 npm test
 ```
 
+### Recommendation Engine Verification
+Verify course extraction and engine matching scripts:
+```bash
+npx tsx scripts/test-engine.ts
+```
+
 ### End-to-End Tests (Playwright)
 Run Playwright E2E tests:
 ```bash
@@ -75,6 +81,16 @@ If you are working on the ML pipeline located in `ml/`:
    ./ml/run.sh
    ```
 4. Ensure any added Python code passes linting and unit tests.
+
+## Commit Message Guidelines
+
+Use conventional commits (`<type>: <short summary>`):
+- `feat`: New user-facing feature or enhancement
+- `fix`: Bug fix
+- `docs`: Documentation updates
+- `refactor`: Code change that neither fixes a bug nor adds a feature
+- `test`: Adding or correcting tests
+- `chore`: Build process, dependencies, or auxiliary tool changes
 
 ## Pull Request Workflow
 
