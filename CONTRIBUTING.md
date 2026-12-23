@@ -1,5 +1,7 @@
 # Contributing Guide
 
+This guide helps contributors set up the development environment and run tests.
+
 Thank you for considering contributing to this project! This document outlines local development setup, testing workflows, and submission guidelines.
 
 ## Prerequisites
