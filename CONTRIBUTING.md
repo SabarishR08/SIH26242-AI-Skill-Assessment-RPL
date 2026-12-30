@@ -10,6 +10,14 @@ Thank you for considering contributing to this project! This document outlines l
 - **npm**: Package manager
 - **Python**: 3.9+ (optional, for ML pipeline scripts in `ml/`)
 
+## Repository Structure
+
+- `src/`: Next.js application frontend, UI components, and API routes.
+- `prisma/`: Prisma database schema (`schema.prisma`) and local SQLite DB.
+- `data/`: Course catalogues, skill graphs, and resource mappings.
+- `ml/`: Python machine learning pipelines, embedding models, and training scripts.
+- `scripts/`: Helper scripts for data conversion and recommendation engine testing.
+
 ## Local Development Setup
 
 1. **Clone the repository**:
@@ -98,5 +106,5 @@ Use conventional commits (`<type>: <short summary>`):
 
 1. Create a topic branch off `main` (e.g., `feature/description` or `fix/description`).
 2. Keep changes minimal, targeted, and well-tested.
-3. Ensure linting and tests pass.
-4. Submit a Pull Request with a clear description of the changes made.
+3. Ensure linting (`npm run lint`), type checking (`npx tsc --noEmit`), and tests (`npm test`) pass.
+4. Submit a Pull Request with a clear description of the changes made and any relevant screenshots or issue references.
