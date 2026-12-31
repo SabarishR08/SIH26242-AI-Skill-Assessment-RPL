@@ -99,12 +99,16 @@ Use conventional commits (`<type>: <short summary>`):
 - `fix`: Bug fix
 - `docs`: Documentation updates
 - `refactor`: Code change that neither fixes a bug nor adds a feature
-- `test`: Adding or correcting tests
-- `chore`: Build process, dependencies, or auxiliary tool changes
+- `test`: Adding or updating tests
+- `chore`: Maintenance tasks or dependency updates
 
 ## Pull Request Workflow
 
-1. Create a topic branch off `main` (e.g., `feature/description` or `fix/description`).
-2. Keep changes minimal, targeted, and well-tested.
-3. Ensure linting (`npm run lint`), type checking (`npx tsc --noEmit`), and tests (`npm test`) pass.
-4. Submit a Pull Request with a clear description of the changes made and any relevant screenshots or issue references.
+1. Create a feature branch from `main`:
+   ```bash
+   git checkout -b feature/your-feature-name
+   ```
+2. Make targeted changes and write or update tests where relevant.
+3. Verify all tests and lint checks pass.
+4. Commit changes with clear, descriptive messages.
+5. Open a Pull Request detailing the changes, reasoning, and verification steps.
