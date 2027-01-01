@@ -100,15 +100,13 @@ Use conventional commits (`<type>: <short summary>`):
 - `docs`: Documentation updates
 - `refactor`: Code change that neither fixes a bug nor adds a feature
 - `test`: Adding or updating tests
-- `chore`: Maintenance tasks or dependency updates
+- `chore`: Maintenance tasks, dependency updates, or configuration changes
 
-## Pull Request Workflow
+Example: `feat: add RPL skill gap analysis component`
 
-1. Create a feature branch from `main`:
-   ```bash
-   git checkout -b feature/your-feature-name
-   ```
-2. Make targeted changes and write or update tests where relevant.
-3. Verify all tests and lint checks pass.
-4. Commit changes with clear, descriptive messages.
-5. Open a Pull Request detailing the changes, reasoning, and verification steps.
+## Pull Request Process
+
+1. Fork the repository and create a descriptive feature branch (e.g., `feat/skill-gap-ui`).
+2. Ensure all linting checks and tests pass locally before opening a pull request.
+3. Keep pull requests focused, concise, and include a clear description of the changes.
+4. Request a review from the maintainers.
